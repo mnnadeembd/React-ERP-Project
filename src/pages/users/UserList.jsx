@@ -1,43 +1,66 @@
-import React, { useEffect } from 'react';
 import axios from 'axios';
+import React, { use, useEffect, useState } from 'react'
+import { data, Link } from 'react-router-dom';
 
 const UserList = () => {
-  const baseUrl = import.meta.env.VITE_API_BASE_URL; // http://127.0.0.1:8000/api/
-  const [user, setUser] = React.useState([]);
+
+  const baseUrl = import.meta.env.VITE_API_BASE_URL;
+  const [users, setUsers] = useState([]);
 
   useEffect(() => {
-    console.log("API Base URL:", baseUrl);
-
-    axios.get(`${baseUrl}user`)
-      .then(res => {
-        console.log("User List", res.data);
-        setUser(Array.isArray(res.data) ? res.data : res.data.users || []);
+    axios({
+      url: `${baseUrl}/users`,
+      method: 'GET',
+      data: {}
+    })
+      .then((res) => {
+        console.log(res)
+        setUsers(res.data);
       })
-      .catch(err => {
-        console.log("Error in fetching user list", err);
+      .catch((err) => {
+        console.log(err)
       });
   }, []);
+
+
+  const deleteUser = (id) => {
+    axios({
+      url: `${baseUrl}/users/${id}`,
+      method: "DELETE",
+     
+    })
+      .then((res) => {
+        alert("User deleted successfully");
+        window.location.reload();
+        // console.log(res)
+      })
+      .catch((err) => {
+        console.log(err);
+        alert("Delete failed");
+      });
+  };
 
   return (
     <div className="container mt-4">
       <h4 className="mb-4">This is a User List Page</h4>
       <div className="table-responsive">
-        <table className="table table-striped table-hover table-bordered align-middle">
+        <table className="table table-striped table-hover table-bordered align-middle table table-striped table-hover table-bordered align-middle">
           <thead className="table-dark">
             <tr>
-              <th scope="col">#</th>
+
               <th scope="col">User ID</th>
               <th scope="col">Name</th>
               <th scope="col">Email</th>
               <th scope="col">Mobile</th>
               <th scope="col">Role</th>
               <th scope="col">Status</th>
+              <th scope="col">Action</th>
             </tr>
           </thead>
           <tbody>
-            {user.map((u, i) => (
+            {users.map((u, i) => (
               <tr key={u.id}>
-                <td>{i + 1}</td>
+
                 <td>{u.id}</td>
                 <td>{u.full_name}</td>
                 <td>{u.email}</td>
@@ -48,6 +71,22 @@ const UserList = () => {
                     {u.inactive ? "Inactive" : "Active"}
                   </span>
                 </td>
+                <td className="text-center">
+
+                  <Link to={`/users/edit/${u.id}`}>
+                    <button className="btn btn-sm btn-primary">Edit</button>
+                  </Link>
+
+
+                  <a className='btn btn-sm btn-danger' onClick={() => {
+                    if (confirm("Are Your Sure")) {
+                      deleteUser(u.id)
+                    }
+                  }
+                  }  >Delete</a>
+                  <button className="btn btn-sm btn-secondary">View</button>
+                </td>
+
               </tr>
             ))}
           </tbody>
@@ -55,6 +94,6 @@ const UserList = () => {
       </div>
     </div>
   );
-};
+}
 
-export default UserList;
+export default UserList
